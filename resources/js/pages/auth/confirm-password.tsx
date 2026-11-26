@@ -1,14 +1,20 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
+import PasskeyVerify from '@/components/passkey-verify';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslations } from '@/hooks/use-translations';
 import AuthLayout from '@/layouts/auth-layout';
+import { confirm, confirmOptions } from '@/routes/passkey';
 import { store } from '@/routes/password/confirm';
 
-export default function ConfirmPassword() {
+type Props = {
+    canConfirmWithPasskey: boolean;
+};
+
+export default function ConfirmPassword({ canConfirmWithPasskey }: Props) {
     const __ = useTranslations();
 
     return (
@@ -19,6 +25,18 @@ export default function ConfirmPassword() {
             )}
         >
             <Head title={__('Confirm password')} />
+
+            {canConfirmWithPasskey && (
+                <PasskeyVerify
+                    routes={{
+                        options: confirmOptions(),
+                        submit: confirm(),
+                    }}
+                    label={__('Confirm with passkey')}
+                    loadingLabel={__('Confirming...')}
+                    separator={__('Or confirm with password')}
+                />
+            )}
 
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (

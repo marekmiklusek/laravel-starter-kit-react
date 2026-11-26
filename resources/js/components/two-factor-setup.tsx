@@ -1,69 +1,36 @@
 import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { Check, Copy, ScanLine } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
-import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { useTranslations } from '@/hooks/use-translations';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
-
-function GridScanIcon() {
-    return (
-        <div className="mb-3 rounded-full border border-border bg-card p-0.5 shadow-sm">
-            <div className="relative overflow-hidden rounded-full border border-border bg-muted p-2.5">
-                <div className="absolute inset-0 grid grid-cols-5 opacity-50">
-                    {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`col-${i + 1}`}
-                            className="border-r border-border last:border-r-0"
-                        />
-                    ))}
-                </div>
-                <div className="absolute inset-0 grid grid-rows-5 opacity-50">
-                    {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`row-${i + 1}`}
-                            className="border-b border-border last:border-b-0"
-                        />
-                    ))}
-                </div>
-                <ScanLine className="relative z-20 size-6 text-foreground" />
-            </div>
-        </div>
-    );
-}
 
 function TwoFactorSetupStep({
     qrCodeSvg,
     manualSetupKey,
     buttonText,
     onNextStep,
+    onCancel,
     errors,
 }: {
     qrCodeSvg: string | null;
     manualSetupKey: string | null;
     buttonText: string;
     onNextStep: () => void;
+    onCancel: () => void;
     errors: string[];
 }) {
-    const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
     const __ = useTranslations();
     const IconComponent = copiedText === manualSetupKey ? Check : Copy;
@@ -76,18 +43,12 @@ function TwoFactorSetupStep({
                 <>
                     <div className="mx-auto flex max-w-md overflow-hidden">
                         <div className="mx-auto aspect-square w-64 rounded-lg border border-border">
-                            <div className="z-10 flex h-full w-full items-center justify-center p-5">
+                            <div className="z-10 flex h-full w-full items-center justify-center p-4">
                                 {qrCodeSvg ? (
                                     <div
-                                        className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
+                                        className="aspect-square w-full rounded bg-white p-3 [&_svg]:size-full"
                                         dangerouslySetInnerHTML={{
                                             __html: qrCodeSvg,
-                                        }}
-                                        style={{
-                                            filter:
-                                                resolvedAppearance === 'dark'
-                                                    ? 'invert(1) brightness(1.5)'
-                                                    : undefined,
                                         }}
                                     />
                                 ) : (
@@ -95,12 +56,6 @@ function TwoFactorSetupStep({
                                 )}
                             </div>
                         </div>
-                    </div>
-
-                    <div className="flex w-full space-x-5">
-                        <Button className="w-full" onClick={onNextStep}>
-                            {buttonText}
-                        </Button>
                     </div>
 
                     <div className="relative flex w-full items-center justify-center">
@@ -133,6 +88,20 @@ function TwoFactorSetupStep({
                                 </>
                             )}
                         </div>
+                    </div>
+
+                    <div className="flex w-full space-x-5">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="flex-1"
+                            onClick={onCancel}
+                        >
+                            {__('Cancel')}
+                        </Button>
+                        <Button className="flex-1" onClick={onNextStep}>
+                            {buttonText}
+                        </Button>
                     </div>
                 </>
             )}
@@ -243,7 +212,7 @@ type Props = {
     errors: string[];
 };
 
-export default function TwoFactorSetupModal({
+export default function TwoFactorSetup({
     isOpen,
     onClose,
     requiresConfirmation,
@@ -258,7 +227,7 @@ export default function TwoFactorSetupModal({
         useState<boolean>(false);
     const __ = useTranslations();
 
-    const modalConfig = useMemo<{
+    const setupConfig = useMemo<{
         title: string;
         description: string;
         buttonText: string;
@@ -292,7 +261,7 @@ export default function TwoFactorSetupModal({
         };
     }, [twoFactorEnabled, showVerificationStep, __]);
 
-    const handleModalNextStep = useCallback(() => {
+    const handleNextStep = useCallback(() => {
         if (requiresConfirmation) {
             setShowVerificationStep(true);
             return;
@@ -302,7 +271,7 @@ export default function TwoFactorSetupModal({
         onClose();
     }, [requiresConfirmation, clearSetupData, onClose]);
 
-    const resetModalState = useCallback(() => {
+    const resetSetupState = useCallback(() => {
         setShowVerificationStep(false);
 
         if (twoFactorEnabled) {
@@ -317,38 +286,43 @@ export default function TwoFactorSetupModal({
     }, [isOpen, qrCodeSvg, fetchSetupData]);
 
     const handleClose = useCallback(() => {
-        resetModalState();
+        resetSetupState();
         onClose();
-    }, [onClose, resetModalState]);
+    }, [onClose, resetSetupState]);
+
+    if (!isOpen) {
+        return null;
+    }
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader className="flex items-center justify-center">
-                    <GridScanIcon />
-                    <DialogTitle>{modalConfig.title}</DialogTitle>
-                    <DialogDescription className="text-center">
-                        {modalConfig.description}
-                    </DialogDescription>
-                </DialogHeader>
+        <div
+            className="w-full space-y-6 rounded-xl border border-border bg-card p-6"
+            data-test="two-factor-setup"
+        >
+            <div className="space-y-1">
+                <h3 className="text-base font-medium">{setupConfig.title}</h3>
+                <p className="text-sm text-muted-foreground">
+                    {setupConfig.description}
+                </p>
+            </div>
 
-                <div className="flex flex-col items-center space-y-5">
-                    {showVerificationStep ? (
-                        <TwoFactorVerificationStep
-                            onClose={onClose}
-                            onBack={() => setShowVerificationStep(false)}
-                        />
-                    ) : (
-                        <TwoFactorSetupStep
-                            qrCodeSvg={qrCodeSvg}
-                            manualSetupKey={manualSetupKey}
-                            buttonText={modalConfig.buttonText}
-                            onNextStep={handleModalNextStep}
-                            errors={errors}
-                        />
-                    )}
-                </div>
-            </DialogContent>
-        </Dialog>
+            <div className="flex flex-col items-center space-y-6 text-sm">
+                {showVerificationStep ? (
+                    <TwoFactorVerificationStep
+                        onClose={onClose}
+                        onBack={() => setShowVerificationStep(false)}
+                    />
+                ) : (
+                    <TwoFactorSetupStep
+                        qrCodeSvg={qrCodeSvg}
+                        manualSetupKey={manualSetupKey}
+                        buttonText={setupConfig.buttonText}
+                        onNextStep={handleNextStep}
+                        onCancel={handleClose}
+                        errors={errors}
+                    />
+                )}
+            </div>
+        </div>
     );
 }

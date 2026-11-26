@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use Override;
+use App\Models\User;
 use Inertia\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -35,11 +36,16 @@ final class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config()->string('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'requiresSecondFactorEnrollment' => $user instanceof User
+                    && $user->second_factor_enrolled_at === null
+                    && config()->boolean('fortify.second_factor_required'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => App::getLocale(),

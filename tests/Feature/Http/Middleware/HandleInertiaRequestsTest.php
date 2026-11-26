@@ -14,6 +14,7 @@ it('shares the app name, user, sidebar state, locale and translations with every
     $response->assertInertia(fn (AssertableInertia $assertableInertia): AssertableInertia => $assertableInertia
         ->where('name', config()->string('app.name'))
         ->where('auth.user.id', $user->id)
+        ->where('auth.requiresSecondFactorEnrollment', false)
         ->where('sidebarOpen', true)
         ->where('locale', App::getLocale())
         ->has('translations'));
@@ -28,4 +29,22 @@ it('reads the sidebar state from the cookie', function (): void {
 
     $response->assertInertia(fn (AssertableInertia $assertableInertia): AssertableInertia => $assertableInertia
         ->where('sidebarOpen', false));
+});
+
+it('shares that the user must enroll a second factor', function (): void {
+    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+
+    $response = $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->get(route('two-factor.show'));
+
+    $response->assertInertia(fn (AssertableInertia $assertableInertia): AssertableInertia => $assertableInertia
+        ->where('auth.requiresSecondFactorEnrollment', true));
+});
+
+it('shares no enrollment requirement with guests', function (): void {
+    $response = $this->get(route('login'));
+
+    $response->assertInertia(fn (AssertableInertia $assertableInertia): AssertableInertia => $assertableInertia
+        ->where('auth.requiresSecondFactorEnrollment', false));
 });

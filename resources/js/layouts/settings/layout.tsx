@@ -1,12 +1,15 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { ShieldAlert } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTranslations } from '@/hooks/use-translations';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { show as showPasskeys } from '@/routes/passkeys';
 import { edit } from '@/routes/profile';
 import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
@@ -15,6 +18,7 @@ import type { NavItem } from '@/types';
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const __ = useTranslations();
+    const { auth } = usePage().props;
 
     // When server-side rendering, we only render the layout on the client...
     if (typeof window === 'undefined') {
@@ -35,6 +39,11 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         {
             title: __('Two-factor auth'),
             href: show(),
+            icon: null,
+        },
+        {
+            title: __('Passkeys'),
+            href: showPasskeys(),
             icon: null,
         },
         {
@@ -82,6 +91,20 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
                 <div className="flex-1 md:max-w-2xl">
                     <section className="max-w-xl space-y-12">
+                        {auth.requiresSecondFactorEnrollment && (
+                            <Alert data-test="second-factor-enrollment-notice">
+                                <ShieldAlert />
+                                <AlertTitle>
+                                    {__('Secure your account')}
+                                </AlertTitle>
+                                <AlertDescription>
+                                    {__(
+                                        'Set up two-factor authentication or add a passkey before you continue.',
+                                    )}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+
                         {children}
                     </section>
                 </div>
