@@ -99,7 +99,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                             <AlertTitle>{__('Secure your account')}</AlertTitle>
                             <AlertDescription>
                                 {__(
-                                    'Set up two-factor authentication or add a passkey before you continue.',
+                                    'Set up two-factor authentication or add a passkey to continue.',
                                 )}
                             </AlertDescription>
                         </Alert>
