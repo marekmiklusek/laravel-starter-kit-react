@@ -296,7 +296,7 @@ export default function TwoFactorSetup({
 
     return (
         <div
-            className="w-full space-y-6 rounded-xl border border-border bg-card p-6"
+            className="w-full max-w-lg space-y-6 rounded-xl border border-border bg-card p-6"
             data-test="two-factor-setup"
         >
             <div className="space-y-1">

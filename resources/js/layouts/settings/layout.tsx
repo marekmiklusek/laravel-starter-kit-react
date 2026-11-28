@@ -92,7 +92,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 <div className="flex-1 md:max-w-2xl">
                     <section className="max-w-xl space-y-12">
                         {auth.requiresSecondFactorEnrollment && (
-                            <Alert data-test="second-factor-enrollment-notice">
+                            <Alert
+                                data-test="second-factor-enrollment-notice"
+                                className="border-amber-300 bg-amber-50 text-amber-900 *:data-[slot=alert-description]:text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:*:data-[slot=alert-description]:text-amber-300"
+                            >
                                 <ShieldAlert />
                                 <AlertTitle>
                                     {__('Secure your account')}
