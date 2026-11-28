@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use App\Models\User;
+use Inertia\Inertia;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Features;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +32,10 @@ final class EnsureSecondFactorIsEnrolled
 
         if ($request->routeIs('two-factor.*', 'passkey.*', 'passkeys.show', 'password.confirm*', 'verification.*', 'logout')) {
             return $next($request);
+        }
+
+        if ($request->prefetch()) {
+            return Inertia::location(route($enrollmentRoute));
         }
 
         return to_route($enrollmentRoute);

@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Http\Request;
 use Laravel\Fortify\Features;
+use App\Http\Middleware\HandleInertiaRequests;
 
 it('lets guests through', function (): void {
     $this->get(route('login'))->assertOk();
@@ -78,4 +80,27 @@ it('lets unenrolled users log out', function (): void {
         ->assertRedirect('/');
 
     $this->assertGuest();
+});
+
+it('answers prefetch requests of unenrolled users without visiting the enrollment page', function (): void {
+    $user = User::factory()->withoutSecondFactorEnrollment()->create([
+        'two_factor_secret' => encrypt('secret'),
+        'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
+    ]);
+
+    $this->actingAs($user)
+        ->withSession([
+            'two_factor_empty_at' => time() - 10,
+            'two_factor_confirming_at' => time() - 5,
+        ])
+        ->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) resolve(HandleInertiaRequests::class)->version(Request::create('/')),
+            'Purpose' => 'prefetch',
+        ])
+        ->get(route('dashboard'))
+        ->assertConflict()
+        ->assertHeader('X-Inertia-Location', route('two-factor.show'));
+
+    expect($user->refresh()->two_factor_secret)->not->toBeNull();
 });
