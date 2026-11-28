@@ -10,6 +10,7 @@ use Inertia\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
+use App\Queries\RequiresSecondFactorEnrollmentQuery;
 
 final class HandleInertiaRequests extends Middleware
 {
@@ -20,6 +21,8 @@ final class HandleInertiaRequests extends Middleware
      */
     #[Override]
     protected $rootView = 'app';
+
+    public function __construct(private readonly RequiresSecondFactorEnrollmentQuery $requiresSecondFactorEnrollmentQuery) {}
 
     /**
      * @see https://inertiajs.com/asset-versioning
@@ -44,8 +47,7 @@ final class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'requiresSecondFactorEnrollment' => $user instanceof User
-                    && $user->second_factor_enrolled_at === null
-                    && config()->boolean('fortify.second_factor_required'),
+                    && $this->requiresSecondFactorEnrollmentQuery->get($user),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => App::getLocale(),

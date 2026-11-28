@@ -11,7 +11,7 @@ final class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->withoutSecondFactorEnrollment()->create([
+        User::factory()->withoutTwoFactor()->create([
             'name' => 'Admin',
             'email' => 'admin@admin.com',
             'password' => 'password',

@@ -13,8 +13,14 @@ it('redirects root to login page', function (): void {
 });
 
 it('logs the user in via the login page', function (): void {
-    $user = User::factory()->create([
+    $user = User::factory()->withoutTwoFactor()->create([
         'email' => 'test@example.com',
+    ]);
+
+    $user->passkeys()->create([
+        'name' => 'MacBook',
+        'credential_id' => 'credential-id',
+        'credential' => [],
     ]);
 
     $page = visit('/login');

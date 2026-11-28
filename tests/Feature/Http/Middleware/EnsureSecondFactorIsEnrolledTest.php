@@ -20,7 +20,7 @@ it('lets enrolled users through', function (): void {
 });
 
 it('redirects unenrolled users to two factor setup', function (): void {
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -32,7 +32,7 @@ it('redirects unenrolled users to passkeys when two factor is disabled', functio
         Features::passkeys(['confirmPassword' => true]),
     ]);
 
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -42,7 +42,7 @@ it('redirects unenrolled users to passkeys when two factor is disabled', functio
 it('lets unenrolled users through when no second factor feature is enabled', function (): void {
     config()->set('fortify.features', []);
 
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -52,7 +52,7 @@ it('lets unenrolled users through when no second factor feature is enabled', fun
 it('lets unenrolled users through when enrollment is not required', function (): void {
     config()->set('fortify.second_factor_required', false);
 
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -60,7 +60,7 @@ it('lets unenrolled users through when enrollment is not required', function ():
 });
 
 it('lets unenrolled users reach the enrollment routes', function (string $routeName): void {
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
@@ -73,7 +73,7 @@ it('lets unenrolled users reach the enrollment routes', function (string $routeN
 ]);
 
 it('lets unenrolled users log out', function (): void {
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $this->actingAs($user)
         ->post(route('logout'))
@@ -83,7 +83,7 @@ it('lets unenrolled users log out', function (): void {
 });
 
 it('answers prefetch requests of unenrolled users without visiting the enrollment page', function (): void {
-    $user = User::factory()->withoutSecondFactorEnrollment()->create([
+    $user = User::factory()->withoutTwoFactor()->create([
         'two_factor_secret' => encrypt('secret'),
         'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
     ]);

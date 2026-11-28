@@ -26,7 +26,6 @@ test('casts', function (): void {
         'two_factor_secret' => 'encrypted',
         'two_factor_recovery_codes' => 'encrypted',
         'two_factor_confirmed_at' => 'datetime',
-        'second_factor_enrolled_at' => 'datetime',
         'remember_token' => 'string',
         'email_verified_at' => 'datetime',
         'created_at' => 'datetime',

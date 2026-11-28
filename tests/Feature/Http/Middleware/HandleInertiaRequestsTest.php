@@ -32,7 +32,7 @@ it('reads the sidebar state from the cookie', function (): void {
 });
 
 it('shares that the user must enroll a second factor', function (): void {
-    $user = User::factory()->withoutSecondFactorEnrollment()->create();
+    $user = User::factory()->withoutTwoFactor()->create();
 
     $response = $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
