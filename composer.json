@@ -17,7 +17,7 @@
         "laravel/framework": "^13.42.0",
         "laravel/tinker": "^3.1.0",
         "laravel/wayfinder": "^0.1.23",
-        "marekmiklusek/database-backup": "^2.0.3",
+        "marekmiklusek/database-backup": "^2.1.0",
         "marekmiklusek/laravel-slack-errors": "^2.0",
         "nunomaduro/essentials": "^1.2.0"
     },
